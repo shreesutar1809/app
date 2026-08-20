@@ -6,7 +6,7 @@ import Footer from "./Components/Footer";
 
 import Home from "./Components/Home";
 import About from "./Components/About";
-import Cart from "./Components/Cart";
+import Cart from "./Components/cart";
 import Gallery from "./Components/Gallery";
 import Contact from "./Components/Contact";
 import ProductDetail from "./Components/ProductDetail";
@@ -25,7 +25,6 @@ function Website({ cart, setCart }) {
       <Header />
 
       <Routes>
-
         <Route path="/" element={<Home />} />
 
         <Route path="/about" element={<About />} />
@@ -51,7 +50,6 @@ function Website({ cart, setCart }) {
             />
           }
         />
-
       </Routes>
 
       <Footer />
@@ -60,12 +58,10 @@ function Website({ cart, setCart }) {
 }
 
 function App() {
-
   const [cart, setCart] = useState([]);
 
   return (
     <BrowserRouter>
-
       <Routes>
 
         {/* Website */}
@@ -142,7 +138,6 @@ function App() {
         </Route>
 
       </Routes>
-
     </BrowserRouter>
   );
 }

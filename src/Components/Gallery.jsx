@@ -1,156 +1,160 @@
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import axios from "axios";
+export default function Gallery({ cart, setCart }) {
+  const [paintings, setPaintings] = useState([]);
 
-const paintings = [
-  {
-    id: 1,
-    name: "The Starry Night",
-    artist: "Vincent van Gogh",
-    price: "₹8,999",
-    image:
-      "http://images.unsplash.com/photo-1775335463671-92bd37ca0ffc?q=80&w=1170&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-  },
-  {
-    id: 2,
-    name: "Abstract Dreams",
-    artist: "Modern Art",
-    price: "₹2,499",
-    image:
-      "https://i.etsystatic.com/7424399/r/il/dd5cbc/1226944080/il_fullxfull.1226944080_2m3s.jpg"
-  },
-  {
-    id: 3,
-    name: "Golden Forest",
-    artist: "Nature Collection",
-    price: "₹4,999",
-    image:
-      "https://media.istockphoto.com/id/1215382700/photo/oil-landscape-painting.jpg?s=2048x2048&w=is&k=20&c=bpsA0RnOJ36kIzHnb37gKYpDVnvqz0gIImVi_ZXHmPI="
-  },
-  {
-    id: 4,
-    name: "Blue Ocean",
-    artist: "Canvas Art",
-    price: "₹1,999",
-    image:
-      "https://images.unsplash.com/photo-1695844918741-eff9584e01cc?q=80&w=1229&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-  },
-  {
-    id: 5,
-    name: "Flower Garden",
-    artist: "Classic Art",
-    price: "₹3,499",
-    image:
-      "https://media.istockphoto.com/id/1206819070/photo/floral-background-vintage-flowers.jpg?s=2048x2048&w=is&k=20&c=CK6zmR_g5l9Z8tBMnqjifJCxxDSzPCSCQFvK8EQ5w2o="
-  },
-  {
-    id: 6,
-    name: "Vintage Portrait",
-    artist: "Royal Collection",
-    price: "₹6,999",
-    image:
-      "https://images.unsplash.com/photo-1582562124760-06459ed90888?q=80&w=758&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D"
-  },
-];
 
-export default function Gallery() {
-  const [cart, setCart] = useState([]);
+  // Backend API
+  const API_URL = "http://localhost:5000/products";
 
-  const addToCart = (item) => {
-    if (!cart.find((p) => p.id === item.id)) {
-      setCart([...cart, item]);
-      alert(item.name + " Added to Cart");
-    } else {
-      alert("Already Added");
-    }
+  // Load paintings from MySQL backend
+  const loadPaintings = () => {
+    axios
+      .get(API_URL)
+      .then((res) => {
+        setPaintings(res.data);
+      })
+      .catch((err) => {
+        console.error("Error loading paintings:", err);
+      });
   };
 
+  useEffect(() => {
+    loadPaintings();
+  }, []);
+
+  // Add painting to cart
+  const addToCart = (item) => {
+
+    const existingItem = cart.find(
+      (p) => p.id === item.id
+    );
+
+    if (existingItem) {
+
+      alert("Already Added to Cart");
+
+      return;
+    }
+
+    setCart([
+      ...cart,
+      {
+        ...item,
+        quantity: 1,
+      },
+    ]);
+
+    alert(item.name + " Added to Cart");
+  };
   return (
     <div className="container py-5">
-      <h1 className="text-center fw-bold mb-2">Canvas Corner Gallery</h1>
+
+      <h1 className="text-center mb-3">
+        🎨 Canvas Corner Gallery
+      </h1>
 
       <p className="text-center text-muted mb-5">
         Premium Canvas Paintings Collection
       </p>
 
-      <div className="text-end mb-3">
-        <button className="btn btn-dark">
-          🛒 Cart ({cart.length})
-        </button>
-      </div>
+      {/* Cart Button */}
+      <Link
+        to="/cart"
+        className="btn btn-dark"
+      >
+        🛒 Cart ({cart.length})
+      </Link>
 
+      {/* Paintings */}
       <div className="row">
-        {paintings.map((item) => (
-          <div className="col-lg-4 col-md-6 mb-4" key={item.id}>
+
+        {paintings.length > 0 ? (
+
+          paintings.map((item) => (
+
             <div
-              className="card shadow-lg border-0 h-100"
-              style={{ borderRadius: "15px" }}
+              className="col-lg-4 col-md-6 mb-4"
+              key={item.id}
             >
-              <img
-                src={item.image}
-                className="card-img-top"
-                alt={item.name}
+
+              <div
+                className="card shadow-lg border-0 h-100"
                 style={{
-                  height: "300px",
-                  objectFit: "cover",
+                  borderRadius: "15px",
                 }}
-              />
+              >
 
-              <div className="card-body text-center">
-                <h5>{item.name}</h5>
+                {/* Painting Image */}
+                <Link to={`/product/${item.id}`}>
+                  <img
+                    src={item.imageUrl}
+                    className="card-img-top"
+                    alt={item.name}
+                    style={{
+                      height: "300px",
+                      objectFit: "cover",
+                      cursor: "pointer",
+                    }}
+                  />
+                </Link>
 
-                <p className="text-secondary">
-                  {item.artist}
-                </p>
+                <div className="card-body text-center">
 
-                <h4 className="text-success">
-                  {item.price}
-                </h4>
+                  {/* Name */}
+                  <h5>{item.name}</h5>
 
-                <button
-                  className="btn btn-warning w-100 mt-2"
-                  onClick={() => addToCart(item)}
-                >
-                  Add To Cart
-                </button>
+                  {/* Artist */}
+                  <p className="text-secondary">
+                    {item.artist}
+                  </p>
+
+                  {/* Category */}
+                  <p className="text-muted">
+                    {item.category}
+                  </p>
+
+                  {/* Price */}
+                  <h4 className="text-success">
+                    ₹{item.price}
+                  </h4>
+
+                  {/* Add Cart */}
+                  <button
+                    className="btn btn-warning w-100 mt-2"
+                    onClick={() => addToCart(item)}
+                  >
+                    Add To Cart
+                  </button>
+
+                </div>
+
               </div>
+
             </div>
+
+          ))
+
+        ) : (
+
+          <div className="text-center">
+
+            <h4 className="text-muted">
+              No Paintings Available
+            </h4>
+
+            <p>
+              Please add paintings from the Admin Panel.
+            </p>
+
           </div>
-        ))}
+
+        )}
+
       </div>
 
-      {cart.length > 0 && (
-        <div className="mt-5">
-          <h2 className="text-center mb-4">🛒 Your Cart</h2>
-
-          <div className="table-responsive">
-            <table className="table table-bordered table-hover text-center">
-              <thead className="table-dark">
-                <tr>
-                  <th>Painting</th>
-                  <th>Artist</th>
-                  <th>Price</th>
-                </tr>
-              </thead>
-
-              <tbody>
-                {cart.map((item) => (
-                  <tr key={item.id}>
-                    <td>{item.name}</td>
-                    <td>{item.artist}</td>
-                    <td>{item.price}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-
-            <div className="text-center">
-              <button className="btn btn-success btn-lg">
-                Proceed to Checkout
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }

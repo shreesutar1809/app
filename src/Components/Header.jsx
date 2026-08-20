@@ -36,6 +36,10 @@ function Header() {
                                 <Link to="/gallery" className="nav-link">Gallery</Link>
                             </li>
 
+                             <li className="nav-item">
+                                <Link to="/cart" className="nav-link">Cart</Link>
+                            </li>
+
                             <li className="nav-item">
                                 <Link className="nav-link" to="/productDetail">Product Detail</Link>
                             </li>

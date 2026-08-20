@@ -6,14 +6,23 @@ import { Link } from "react-router-dom";
 function Products() {
   const [paintings, setPaintings] = useState([]);
 
+  const API_URL = "http://localhost:5000/products";
+
+  // GET ALL PAINTINGS
   const loadPaintings = () => {
     axios
-      .get("https://6a58a5fa68601fc330e90c4b.mockapi.io/products")
+      .get(API_URL)
       .then((res) => {
         setPaintings(res.data);
       })
       .catch((err) => {
-        console.log(err);
+        console.error("Error loading paintings:", err);
+
+        Swal.fire({
+          icon: "error",
+          title: "Error!",
+          text: "Unable to load paintings.",
+        });
       });
   };
 
@@ -21,6 +30,7 @@ function Products() {
     loadPaintings();
   }, []);
 
+  // DELETE PAINTING
   const handleDelete = (id) => {
     Swal.fire({
       title: "Delete Painting?",
@@ -33,9 +43,7 @@ function Products() {
     }).then((result) => {
       if (result.isConfirmed) {
         axios
-          .delete(
-            `https://6a58a5fa68601fc330e90c4b.mockapi.io/products/${id}`
-          )
+          .delete(`${API_URL}/${id}`)
           .then(() => {
             Swal.fire({
               icon: "success",
@@ -48,7 +56,7 @@ function Products() {
             loadPaintings();
           })
           .catch((err) => {
-            console.log(err);
+            console.error("Delete error:", err);
 
             Swal.fire({
               icon: "error",
@@ -61,15 +69,21 @@ function Products() {
   };
 
   return (
-    <div className="container-fluid">
+    <div className="container mt-4">
+
+      {/* HEADER */}
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2>🎨 Canvas Corner Paintings</h2>
 
-        <Link to="/admin/add-product" className="btn btn-success">
+        <Link
+          to="/admin/add-product"
+          className="btn btn-success"
+        >
           + Add Painting
         </Link>
       </div>
 
+      {/* TABLE */}
       <div className="table-responsive">
         <table className="table table-bordered table-hover shadow">
 
@@ -86,8 +100,11 @@ function Products() {
           </thead>
 
           <tbody>
-                        {paintings.length > 0 ? (
+
+            {paintings.length > 0 ? (
+
               paintings.map((painting, index) => (
+
                 <tr key={painting.id || index}>
 
                   <td>{painting.id}</td>
@@ -115,15 +132,21 @@ function Products() {
 
                   <td>
 
-                    <Link to={`/admin/add-product/${painting.id}`}>
+                    {/* EDIT BUTTON */}
+                    <Link
+                      to={`/admin/add-product/${painting.id}`}
+                    >
                       <button className="btn btn-primary btn-sm me-2">
                         <i className="fa-solid fa-pen-to-square"></i>
                       </button>
                     </Link>
 
+                    {/* DELETE BUTTON */}
                     <button
                       className="btn btn-danger btn-sm"
-                      onClick={() => handleDelete(painting.id)}
+                      onClick={() =>
+                        handleDelete(painting.id)
+                      }
                     >
                       <i className="fa-solid fa-trash"></i>
                     </button>
@@ -131,10 +154,15 @@ function Products() {
                   </td>
 
                 </tr>
-              ))
+                ))
+
             ) : (
+
               <tr>
-                <td colSpan="7" className="text-center">
+                <td
+                  colSpan="7"
+                  className="text-center"
+                >
                   No Paintings Found
                 </td>
               </tr>
